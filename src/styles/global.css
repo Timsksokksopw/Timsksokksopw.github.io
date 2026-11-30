@@ -104,7 +104,7 @@
   color-scheme: dark;
 }
 
-/* ---------- Welt Los Trios: nur Schwarz und Weiss, wie das Bandlogo ----------
+/* ---------- Welt Los Trios: schwarze Bühne, weisses Logo, warmes Bühnenlicht als Akzent ----------
    Steht nach dem stage-Block, weil die Musik-Seite beides trägt und der spätere Block gewinnt. */
 :root[data-world='lostrios'] {
   --paper: #000000;
@@ -113,8 +113,9 @@
   --ink: #ffffff;
   --muted: #a6a6a6;
   --line: rgba(255, 255, 255, 0.18);
-  --accent: #ffffff;
-  --on-accent: #000000;
+  /* Bernstein wie ein Scheinwerfer: gedrückte Tasten, Einschaltknopf, Hinweise */
+  --accent: #ffb547;
+  --on-accent: #1a1206;
   --logo-a: #f8dc8e;
   --logo-b: #d9a94e;
   --logo-c: #a06f1e;

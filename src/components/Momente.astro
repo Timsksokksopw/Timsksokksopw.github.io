@@ -19,11 +19,8 @@ const layouts = [
 <section class="mom section section--tight" id="momente" data-momente>
   <div class="container">
     <div class="mom__head">
-      <div>
-        <p class="eyebrow" data-reveal>Momente</p>
-        <h2 class="t-xl" data-reveal>Fass sie an, dreh sie um.</h2>
-      </div>
-      <p class="mom__count" data-reveal><strong data-mom-count>{items.length}</strong> Fotos auf dem Tisch</p>
+      <h2 class="mom__title">Fass sie an, dreh sie um.</h2>
+      <p class="mom__count"><strong data-mom-count>{items.length}</strong> Fotos auf dem Tisch</p>
     </div>
 
     <div class="mom__bar" data-mom-bar>
@@ -35,7 +32,7 @@ const layouts = [
             </button>
           ))
         }
-        <button class="mom__btn mom__btn--mix" data-mom-mix title="Neu verteilen">Mischen ↻</button>
+        <button class="mom__btn mom__btn--mix" data-mom-mix title="Neu verteilen">Mischen</button>
       </div>
       <div class="mom__group" role="group" aria-label="Thema">
         <button class="mom__chip" data-filter="" aria-pressed="true">Alle</button>
@@ -62,7 +59,7 @@ const layouts = [
                 <figcaption>{m.titel}</figcaption>
               </div>
               <div class="mo__face mo__back" aria-hidden="true">
-                <small>{[m.thema, m.wo].filter(Boolean).join(' · ')}</small>
+                <small>{[m.thema, m.wo].filter(Boolean).join(', ')}</small>
                 <strong>{m.titel}</strong>
                 {m.text && <p>{m.text}</p>}
               </div>
@@ -73,8 +70,8 @@ const layouts = [
     }
   </div>
   <p class="mom__hint container" data-mom-hint>
-    <span class="mom__hint-fine">Ziehen und werfen · Doppelklick dreht ein Foto um</span>
-    <span class="mom__hint-touch">Antippen dreht um · lange drücken zum Verschieben</span>
+    <span class="mom__hint-fine">Ziehen und werfen. Doppelklick dreht ein Foto um.</span>
+    <span class="mom__hint-touch">Antippen dreht ein Foto um. Lange drücken verschiebt es.</span>
   </p>
 </section>
 
@@ -95,8 +92,11 @@ const layouts = [
     gap: 1rem 2rem;
     margin-bottom: clamp(1.2rem, 3vw, 2rem);
   }
-  .mom__head .eyebrow {
-    margin-bottom: 1rem;
+  .mom__title {
+    font-size: clamp(1.9rem, 3.8vw, 3.2rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.06;
   }
   .mom__count {
     color: var(--muted);

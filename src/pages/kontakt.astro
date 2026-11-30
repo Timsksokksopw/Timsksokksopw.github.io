@@ -1,5 +1,8 @@
 ---
+// Kontakt im Grundton der Website: gross und direkt, LinkedIn und Telefon (Instagram, sobald eingetragen).
+// Aufträge und Auftritte laufen über Wendico und Los Trios: zwei Türen in deren Welten.
 import Base from '../layouts/Base.astro';
+import WorldLink from '../components/WorldLink.astro';
 import { site } from '../data/site';
 const c = site.contact;
 const rows = [
@@ -9,33 +12,31 @@ const rows = [
 ];
 ---
 
-<Base page="kontakt" title="Kontakt" description="So erreichst du Tim Biedermann: per LinkedIn, Instagram oder Telefon.">
-  <section class="page-hero khero">
-    <div class="container khero__grid">
-      <div class="stack" style="--gap:1.4rem">
-        <p class="eyebrow" data-reveal>Kontakt</p>
-        <h1 class="t-page" data-split>Sag hoi.</h1>
-        <p class="t-lead t-muted khero__lead" data-reveal style="--d:3">
-          Eine Frage, eine Idee oder einfach Lust auf einen Kaffee im Weinland? Melde dich, ich freue mich.
-        </p>
+<Base page="kontakt" world="home" title="Kontakt" description="So erreichst du Tim Biedermann: per LinkedIn, Instagram oder Telefon.">
+  <section class="top">
+    <div class="container khero">
+      <div class="khero__copy">
+        <h1 class="khero__title">Sag hoi.</h1>
+        <p class="khero__lead">Eine Frage, eine Idee oder einfach Lust auf einen Kaffee im Weinland? Melde dich, ich freue mich.</p>
       </div>
-      <div class="khero__pick" data-cursor="grab" data-reveal="scale">
+      <div class="khero__pick" data-cursor="grab">
         <div class="stage3d" data-viewer="pick"></div>
         <span>Gib dem Plektrum Schwung</span>
       </div>
     </div>
   </section>
 
-  <section class="section section--tight">
+  <section class="ways">
     <div class="container">
+      <h2 class="sr-only">So erreichst du mich</h2>
       <ul class="rows">
         {
-          rows.map((r, i) => (
-            <li data-reveal style={`--d:${i}`}>
+          rows.map((r) => (
+            <li>
               <a href={r.href} target={r.ext ? '_blank' : undefined} rel={r.ext ? 'noopener' : undefined} class="row">
                 <span class="row__label">{r.label}</span>
                 <span class="row__value">{r.value}</span>
-                <span class="row__arrow" aria-hidden="true">{r.ext ? '↗' : '→'}</span>
+                {r.ext && <span class="sr-only"> (öffnet neues Fenster)</span>}
               </a>
             </li>
           ))
@@ -44,20 +45,27 @@ const rows = [
     </div>
   </section>
 
-  <section class="section section--tight">
-    <div class="container other">
-      <a class="card other__card" href={`${site.links.wendico}/kontakt`} target="_blank" rel="noopener" data-tilt="6" data-reveal>
-        <span class="chip chip--solid">Website-Projekt?</span>
-        <h2 class="t-l">Für Aufträge geht es über Wendico.</h2>
-        <p class="t-muted">Websites, Software und alles Digitale für dein Unternehmen.</p>
-        <span class="link">wendico.ch ↗</span>
-      </a>
-      <a class="card other__card" href={site.links.lostrios} target="_blank" rel="noopener" data-tilt="6" data-reveal style="--d:1">
-        <span class="chip chip--solid">Band buchen?</span>
-        <h2 class="t-l">Los Trios spielt auch bei dir.</h2>
-        <p class="t-muted">Anfragen für Auftritte laufen über die Website der Band.</p>
-        <span class="link">lostrios.ch ↗</span>
-      </a>
+  <section class="part">
+    <div class="container">
+      <h2 class="h2">Für Projekte und Auftritte</h2>
+      <div class="other">
+        <WorldLink
+          world="wendico"
+          href={`${site.links.wendico}/kontakt`}
+          where="Website-Projekt?"
+          title="Für Aufträge geht es über Wendico."
+          text="Websites, Software und alles Digitale für dein Unternehmen."
+          cta="Zu wendico.ch"
+        />
+        <WorldLink
+          world="lostrios"
+          href={site.links.lostrios}
+          where="Band buchen?"
+          title="Los Trios spielt auch bei dir."
+          text="Anfragen für Auftritte laufen über die Website der Band."
+          cta="Zu lostrios.ch"
+        />
+      </div>
     </div>
   </section>
 </Base>
@@ -75,14 +83,31 @@ const rows = [
 </script>
 
 <style>
-  .khero__grid {
+  .top {
+    padding-top: calc(var(--nav-h) + clamp(2rem, 6vw, 5rem));
+    padding-bottom: clamp(2rem, 5vw, 4rem);
+  }
+  .khero {
     display: grid;
     grid-template-columns: 1.3fr 0.7fr;
     gap: 2rem;
     align-items: center;
   }
+  .khero__copy {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .khero__title {
+    font-size: clamp(3.4rem, 10vw, 9rem);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 0.92;
+  }
   .khero__lead {
-    max-width: 28em;
+    max-width: 26em;
+    font-size: clamp(1.15rem, 1.05rem + 0.6vw, 1.5rem);
+    line-height: 1.42;
+    color: var(--muted);
   }
   .khero__pick {
     position: relative;
@@ -97,7 +122,7 @@ const rows = [
     left: 50%;
     bottom: 0;
     translate: -50% 0;
-    font-size: 0.86rem;
+    font-size: 0.9rem;
     color: var(--muted);
     white-space: nowrap;
     pointer-events: none;
@@ -105,6 +130,11 @@ const rows = [
   }
   :global(.no-webgl) .khero__pick {
     display: none;
+  }
+
+  /* ---------- Wege: grosse Zeilen, die sich beim Überfahren mit Tinte füllen ---------- */
+  .ways {
+    padding-bottom: clamp(3rem, 7vw, 6rem);
   }
   .rows {
     list-style: none;
@@ -115,7 +145,7 @@ const rows = [
   .row {
     position: relative;
     display: grid;
-    grid-template-columns: 9rem 1fr auto;
+    grid-template-columns: 9rem 1fr;
     align-items: baseline;
     gap: 1rem;
     padding: clamp(1.3rem, 3vw, 2.4rem) clamp(0rem, 1vw, 1rem);
@@ -144,40 +174,37 @@ const rows = [
     transform: scaleY(1);
   }
   .row__label {
-    font-size: 0.86rem;
-    opacity: 0.65;
+    font-size: 0.94rem;
     font-weight: 600;
+    opacity: 0.7;
   }
   .row__value {
-    font-family: var(--font-display);
-    font-weight: 650;
     font-size: clamp(1.8rem, 6.4vw, 5.4rem);
-    letter-spacing: -0.025em;
+    font-weight: 600;
+    letter-spacing: -0.03em;
     line-height: 1;
   }
-  .row__arrow {
-    font-size: clamp(1.4rem, 3.5vw, 3rem);
-    transition: transform 0.6s var(--ease-spring);
+
+  /* ---------- Projekte und Auftritte ---------- */
+  .part {
+    padding-block: clamp(3rem, 7vw, 6rem) clamp(4rem, 9vw, 8rem);
+    background: var(--paper-2);
   }
-  .row:hover .row__arrow {
-    transform: translate(0.15em, -0.15em) rotate(10deg);
+  .h2 {
+    font-size: clamp(1.9rem, 3.8vw, 3.2rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.06;
   }
   .other {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-    gap: clamp(1rem, 2vw, 1.5rem);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.8rem, 1.6vw, 1.4rem);
+    margin-top: clamp(2rem, 4vw, 3.2rem);
   }
-  .other__card {
-    display: grid;
-    gap: 0.9rem;
-    justify-items: start;
-    transition: border-color 0.3s;
-  }
-  .other__card:hover {
-    border-color: var(--ink);
-  }
+
   @media (max-width: 760px) {
-    .khero__grid {
+    .khero {
       grid-template-columns: 1fr;
     }
     .khero__pick {
@@ -185,10 +212,11 @@ const rows = [
       width: min(70%, 16rem);
     }
     .row {
-      grid-template-columns: 1fr auto;
+      grid-template-columns: 1fr;
+      gap: 0.4rem;
     }
-    .row__label {
-      grid-column: 1 / -1;
+    .other {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

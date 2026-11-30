@@ -1,7 +1,10 @@
 ---
+// «Über mich»: die persönliche Seite im Grundton der Website (Weiss, Tinte, Schibsted Grotesk).
+// Der Foto-Tisch ist das Herzstück; die Arbeit hat eigene Seiten und ist nur verlinkt, als Türen in ihre Welten.
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Momente from '../components/Momente.astro';
+import WorldLink from '../components/WorldLink.astro';
 import { foto } from '../data/fotos';
 
 const portrait = foto('tim-portrait');
@@ -22,25 +25,25 @@ const antrieb = [
 
 <Base
   page="ueber-mich"
+  world="home"
   title="Über mich"
   description="Wer ist Tim Biedermann? Aufgewachsen im Zürcher Weinland, Gitarrist bei Los Trios, Tischtennis, Ski und meistens eine Cap auf dem Kopf."
 >
-  <section class="page-hero">
+  <section class="top">
     <div class="container ahero">
-      <div class="stack" style="--gap:1.4rem">
-        <p class="eyebrow" data-reveal>Über mich</p>
-        <h1 class="t-page ahero__name" data-split>Tim Biedermann</h1>
-        <p class="t-lead t-muted ahero__lead" data-reveal style="--d:3">
+      <div class="ahero__copy">
+        <h1 class="ahero__name">Tim Biedermann</h1>
+        <p class="ahero__lead">
           Aufgewachsen im Zürcher Weinland, zwischen Winterthur und Schaffhausen. Ich mag Dinge, die man bauen, spielen oder hinunterfahren kann.
         </p>
-        <div class="btn-row" data-reveal style="--d:4">
-          <a class="btn" href="/kontakt/">Sag hoi <span class="arrow">→</span></a>
-          <a class="btn btn--ghost" href="#momente">Momente</a>
+        <div class="btn-row">
+          <a class="btn" href="/kontakt/">Sag hoi</a>
+          <a class="btn btn--ghost" href="#momente">Zu den Fotos</a>
         </div>
       </div>
-      <div class="ahero__pic" data-reveal="scale">
-        <div class="media ahero__img" data-tilt="7">
-          <Image src={portrait.src} alt="Portrait von Tim Biedermann" widths={[480, 800, 1200]} sizes="(max-width: 760px) 86vw, 36vw" loading="eager" />
+      <div class="ahero__pic">
+        <div class="ahero__img" data-tilt="5">
+          <Image src={portrait.src} alt="Portrait von Tim Biedermann" widths={[480, 800, 1200]} sizes="(max-width: 900px) 78vw, 36vw" loading="eager" />
         </div>
         <div class="ahero__cap" data-cursor="grab">
           <div class="stage3d" data-viewer="cap"></div>
@@ -50,35 +53,37 @@ const antrieb = [
     </div>
   </section>
 
-  <section class="section section--tight">
-    <div class="container container--narrow stack" style="--gap:1.6rem">
-      <p class="t-lead" data-reveal>
+  <section class="story">
+    <div class="container">
+      <div class="story__text">
+      <p class="story__first">
         Ich lebe seit meiner Geburt im Zürcher Weinland. Rebberge, Thur und Rhein liegen vor der Haustür, und nach Zürich ist es trotzdem nicht weit.
         Das passt ziemlich gut zu mir: unter der Woche Technik, am Wochenende Natur und Lärm.
       </p>
-      <p class="t-lead t-muted" data-reveal>
+      <p>
         Morgens fahre ich mit dem Velo zum Bahnhof, abends hängt meistens eine Gitarre um. Dazwischen liegen Tischtennis beim TTC Neuhausen, im
         Winter die Ski und im Sommer das Bike. Langweilig wird mir selten.
       </p>
-      <p class="t-lead t-muted" data-reveal>
+      <p>
         In der Band heisse ich Bobby. Meine Lieblingsband ist Guns N' Roses, denn wer Solos mag, kommt an Slash nicht vorbei. Die Cord-Cap ist
         fast immer dabei, auf der Bühne, im Studio und am Rheinfall. Und falls die Frage kommt: Messi, nicht Ronaldo.
       </p>
+      </div>
     </div>
   </section>
 
   <Momente />
 
-  <section class="section">
-    <div class="container grid-2">
-      <div class="stack weg__head" style="--gap:1.2rem">
-        <p class="eyebrow" data-reveal>Der Weg bisher</p>
-        <h2 class="t-xl" data-split>Kurz und in der richtigen Reihenfolge.</h2>
+  <section class="part">
+    <div class="container weg__grid">
+      <div class="weg__head">
+        <h2 class="h2">Der Weg bisher</h2>
+        <p class="weg__sub">Kurz und in der richtigen Reihenfolge.</p>
       </div>
       <ol class="weg">
         {
-          weg.map(([date, title, text], i) => (
-            <li data-reveal style={`--d:${i % 3}`}>
+          weg.map(([date, title, text]) => (
+            <li>
               <time>{date}</time>
               <strong>{title}</strong>
               <p>{text}</p>
@@ -89,38 +94,42 @@ const antrieb = [
     </div>
   </section>
 
-  <section class="section section--tight">
-    <div class="container grid-2">
-      <div class="stack" style="--gap:1.2rem">
-        <p class="eyebrow" data-reveal>Beruflich</p>
-        <h2 class="t-l" data-split>Die Arbeit hat ihre eigenen Seiten.</h2>
-      </div>
-      <ul class="jobs">
-        <li data-reveal>
-          <a href="/wendico/"><span>Wendico</span><strong>Meine Digitalagentur</strong><i aria-hidden="true">→</i></a>
-        </li>
-        <li data-reveal style="--d:1">
-          <a href="/arbeit/"><span>Swisscom</span><strong>Plattformentwicklung</strong><i aria-hidden="true">→</i></a>
-        </li>
+  <section class="part part--soft">
+    <div class="container">
+      <h2 class="h2">Was mich antreibt</h2>
+      <ul class="antrieb">
+        {
+          antrieb.map(([title, text]) => (
+            <li>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </li>
+          ))
+        }
       </ul>
     </div>
   </section>
 
-  <section class="section section--tight">
+  <section class="part">
     <div class="container">
-      <div class="section-head">
-        <p class="eyebrow" data-reveal>Was mich antreibt</p>
-      </div>
-      <div class="antrieb">
-        {
-          antrieb.map(([title, text], i) => (
-            <div class="card" data-tilt="6" data-reveal style={`--d:${i}`}>
-              <span class="antrieb__n">0{i + 1}</span>
-              <h3 class="t-l">{title}</h3>
-              <p class="t-muted">{text}</p>
-            </div>
-          ))
-        }
+      <h2 class="h2">Die Arbeit hat ihre eigenen Seiten.</h2>
+      <div class="jobs">
+        <WorldLink
+          world="wendico"
+          href="/wendico/"
+          where="Wendico"
+          title="Meine Digitalagentur"
+          text="Websites, Software und KI für Firmen, gegründet mit Panat Ruangsri."
+          cta="Zur Wendico-Seite"
+        />
+        <WorldLink
+          world="swisscom"
+          href="/arbeit/"
+          where="Swisscom"
+          title="Lehre in der Plattformentwicklung"
+          text="Informatiker EFZ im vierten und letzten Lehrjahr, daneben die Berufsmatura."
+          cta="Zu meiner Lehre"
+        />
       </div>
     </div>
   </section>
@@ -140,14 +149,46 @@ const antrieb = [
 </script>
 
 <style>
+  .h2 {
+    font-size: clamp(1.9rem, 3.8vw, 3.2rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.06;
+  }
+  .part {
+    padding-block: clamp(4rem, 9vw, 8rem);
+  }
+  .part--soft {
+    background: var(--paper-2);
+  }
+
+  /* ---------- Kopf: Name und Portrait mit der Cap ---------- */
+  .top {
+    padding-top: calc(var(--nav-h) + clamp(2rem, 6vw, 5rem));
+    padding-bottom: clamp(3rem, 7vw, 6rem);
+  }
   .ahero {
     display: grid;
     grid-template-columns: 1.2fr 0.8fr;
     gap: clamp(2rem, 5vw, 5rem);
     align-items: center;
   }
+  .ahero__copy {
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+  }
+  .ahero__name {
+    font-size: clamp(3rem, 7.6vw, 7rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+  }
   .ahero__lead {
     max-width: 30em;
+    font-size: clamp(1.15rem, 1.05rem + 0.6vw, 1.5rem);
+    line-height: 1.42;
+    color: var(--muted);
   }
   .ahero__pic {
     position: relative;
@@ -155,8 +196,17 @@ const antrieb = [
     width: min(100%, 26rem);
   }
   .ahero__img {
+    position: relative;
     aspect-ratio: 3 / 4;
-    box-shadow: 0 50px 90px -50px rgba(13, 19, 34, 0.55);
+    border-radius: 28px;
+    overflow: hidden;
+    background: var(--paper-2);
+    box-shadow: 0 50px 90px -50px rgba(22, 24, 29, 0.55);
+  }
+  .ahero__img :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
   .ahero__cap {
     position: absolute;
@@ -176,7 +226,7 @@ const antrieb = [
     left: 50%;
     bottom: 4%;
     translate: -50% 0;
-    font-size: 0.86rem;
+    font-size: 0.9rem;
     color: var(--muted);
     pointer-events: none;
     white-space: nowrap;
@@ -186,15 +236,47 @@ const antrieb = [
     display: none;
   }
 
+  /* ---------- Erzählt: drei Absätze, der erste gross ---------- */
+  .story {
+    padding-bottom: clamp(3rem, 7vw, 6rem);
+  }
+  .story__text {
+    display: grid;
+    gap: 1.4rem;
+    max-width: 50rem;
+    font-size: clamp(1.1rem, 1.02rem + 0.4vw, 1.35rem);
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .story__first {
+    font-size: clamp(1.4rem, 1.2rem + 1vw, 2.1rem);
+    line-height: 1.32;
+    letter-spacing: -0.012em;
+    color: var(--ink);
+  }
+
+  /* ---------- Der Weg bisher ---------- */
+  .weg__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: start;
+  }
   .weg__head {
     position: sticky;
     top: calc(var(--nav-h) + 2rem);
+    display: grid;
+    gap: 0.9rem;
+  }
+  .weg__sub {
+    color: var(--muted);
+    font-size: 1.15rem;
   }
   .weg {
     list-style: none;
     margin: 0;
     padding: 0;
-    counter-reset: weg;
+    border-top: 1px solid var(--line);
   }
   .weg li {
     display: grid;
@@ -203,85 +285,65 @@ const antrieb = [
     border-bottom: 1px solid var(--line);
     transition: padding 0.5s var(--ease);
   }
-  .weg li:first-child {
-    border-top: 1px solid var(--line);
-  }
   .weg li:hover {
     padding-left: 1rem;
   }
   .weg time {
-    font-size: 0.86rem;
-    color: var(--accent);
+    font-size: 0.94rem;
     font-weight: 600;
+    color: var(--muted);
   }
   .weg strong {
-    font-family: var(--font-display);
     font-size: clamp(1.5rem, 2.6vw, 2.2rem);
-    letter-spacing: -0.017em;
+    font-weight: 600;
+    letter-spacing: -0.02em;
     line-height: 1.05;
   }
   .weg p {
     color: var(--muted);
   }
 
-  .ahero__name {
-    font-size: clamp(2.8rem, 7.2vw, 6.6rem);
-  }
-  .jobs {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border-top: 1px solid var(--line);
-  }
-  .jobs a {
-    display: grid;
-    grid-template-columns: 7rem 1fr auto;
-    align-items: baseline;
-    gap: 1rem;
-    padding: 1.3rem 0;
-    border-bottom: 1px solid var(--line);
-    transition: padding 0.5s var(--ease), color 0.3s;
-  }
-  .jobs a:hover {
-    padding-left: 0.8rem;
-    color: var(--accent);
-  }
-  .jobs span {
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--accent);
-  }
-  .jobs strong {
-    font-family: var(--font-display);
-    font-size: clamp(1.4rem, 2.4vw, 2rem);
-    letter-spacing: -0.017em;
-    line-height: 1.05;
-  }
-  .jobs i {
-    font-style: normal;
-    transition: transform 0.4s var(--ease);
-  }
-  .jobs a:hover i {
-    transform: translateX(6px);
-  }
+  /* ---------- Was mich antreibt: drei Begriffe nebeneinander, keine Kärtchen ---------- */
   .antrieb {
+    list-style: none;
+    margin: clamp(2rem, 4vw, 3.2rem) 0 0;
+    padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-    gap: clamp(1rem, 2vw, 1.5rem);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .antrieb .card {
+  .antrieb li {
     display: grid;
-    gap: 0.9rem;
     align-content: start;
+    gap: 0.8rem;
+    padding: 0 clamp(1rem, 3vw, 2.6rem);
   }
-  .antrieb__n {
-    font-size: 0.86rem;
-    color: var(--accent);
+  .antrieb li:first-child {
+    padding-left: 0;
+  }
+  .antrieb li + li {
+    border-left: 1px solid var(--line);
+  }
+  .antrieb h3 {
+    font-size: clamp(1.7rem, 3vw, 2.6rem);
     font-weight: 600;
+    letter-spacing: -0.022em;
+  }
+  .antrieb p {
+    max-width: 22em;
+    color: var(--muted);
+  }
+
+  /* ---------- Arbeit: zwei Türen in ihre Welten ---------- */
+  .jobs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.8rem, 1.6vw, 1.4rem);
+    margin-top: clamp(2rem, 4vw, 3.2rem);
   }
 
   @media (max-width: 900px) {
-    .ahero {
+    .ahero,
+    .weg__grid {
       grid-template-columns: 1fr;
     }
     .ahero__pic {
@@ -295,23 +357,27 @@ const antrieb = [
     .weg__head {
       position: static;
     }
+    .antrieb {
+      grid-template-columns: 1fr;
+      gap: 1.6rem;
+    }
+    .antrieb li,
+    .antrieb li:first-child {
+      padding: 0;
+    }
+    .antrieb li + li {
+      border-left: 0;
+      border-top: 1px solid var(--line);
+      padding-top: 1.6rem;
+    }
+    .jobs {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
-  /* schmales Handy: Die Cap rückt näher ans Foto, sonst ragt sie links über den Bildschirmrand.
-     Die Links zu Wendico und Swisscom stapeln Ort und Titel, damit «Plattformentwicklung» Platz hat. */
+  /* schmales Handy: Die Cap rückt näher ans Foto, sonst ragt sie links über den Bildschirmrand */
   @media (max-width: 520px) {
     .ahero__cap {
       left: -12%;
-    }
-    .jobs a {
-      grid-template-columns: minmax(0, 1fr) auto;
-      row-gap: 0.25rem;
-    }
-    .jobs span {
-      grid-column: 1 / -1;
-    }
-    .jobs strong {
-      hyphens: auto;
-      overflow-wrap: anywhere;
     }
   }
 </style>

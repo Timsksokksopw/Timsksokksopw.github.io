@@ -1,0 +1,178 @@
+---
+// Kleine Tür in eine andere Welt der Website (Wendico, Swisscom, Los Trios):
+// trägt schon Farben und Titelschrift der Seite, auf die sie führt. Genutzt auf «Über mich» und «Kontakt».
+import '@fontsource-variable/manrope/wght.css';
+import '@fontsource-variable/libre-bodoni/wght-italic.css';
+import { Image } from 'astro:assets';
+import wendicoLogo from '../assets/logos/wendico.png';
+import lostriosLogo from '../assets/logos/lostrios.svg?url';
+
+interface Props {
+  world: 'wendico' | 'swisscom' | 'lostrios';
+  href: string;
+  /** kleine Zeile über dem Titel, z. B. «Wendico» */
+  where: string;
+  title: string;
+  text: string;
+  /** Beschriftung des Knopfs */
+  cta: string;
+}
+const { world, href, where, title, text, cta } = Astro.props;
+const external = /^https?:/.test(href);
+---
+
+<a class:list={['wl', `wl--${world}`]} href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
+  <span class="wl__top">
+    {world === 'wendico' && <span class="wl__logo"><Image src={wendicoLogo} alt="" width={72} /></span>}
+    {world === 'lostrios' && <img class="wl__plek" src={lostriosLogo} alt="" width="72" height="72" loading="lazy" decoding="async" />}
+    <span class="wl__where">{where}</span>
+  </span>
+  <strong class="wl__title">{title}</strong>
+  <span class="wl__text">{text}</span>
+  <span class="btn wl__cta">{cta}{external && <span class="sr-only"> (öffnet neues Fenster)</span>}</span>
+</a>
+
+<style>
+  .wl {
+    position: relative;
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 0.8rem;
+    min-width: 0;
+    min-height: 100%;
+    padding: clamp(1.4rem, 3vw, 2.4rem);
+    border-radius: 28px;
+    transition: transform 0.6s var(--ease);
+  }
+  .wl:hover {
+    transform: translateY(-4px);
+  }
+  .wl__top {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    min-height: 2.6rem;
+  }
+  .wl__where {
+    font-weight: 600;
+  }
+  /* lange Wörter wie «Plattformentwicklung» trennen, statt am Handy über den Rand zu ragen */
+  .wl__title {
+    max-width: 100%;
+    font-size: clamp(1.6rem, 2.8vw, 2.4rem);
+    line-height: 1.06;
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+  .wl__text {
+    max-width: 30em;
+  }
+  .wl__cta {
+    margin-top: auto;
+    align-self: end;
+  }
+  /* die ganze Fläche ist der Link: der Knopf füllt sich, sobald man sie berührt */
+  .wl:hover .wl__cta::before,
+  .wl:focus-visible .wl__cta::before {
+    transform: translateY(0);
+  }
+
+  /* ---------- Wendico: Waldgrün, Lime, Manrope ---------- */
+  .wl--wendico {
+    background: #14231d;
+    color: #fff;
+  }
+  .wl--wendico .wl__logo {
+    display: inline-flex;
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    background: #fff;
+  }
+  .wl--wendico .wl__logo :global(img) {
+    height: 1.4rem;
+    width: auto;
+  }
+  .wl--wendico .wl__where,
+  .wl--wendico .wl__text {
+    color: #a5b5ac;
+  }
+  .wl--wendico .wl__title {
+    font-family: var(--font-wendico);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .wl--wendico .wl__cta {
+    --btn-bg: #d8ff71;
+    --btn-fg: #14231d;
+  }
+  .wl--wendico .wl__cta::before {
+    background: #fff;
+  }
+  .wl--wendico:hover .wl__cta {
+    color: #14231d;
+  }
+
+  /* ---------- Swisscom: Weiss, Navy, Blau, ohne Logo ---------- */
+  .wl--swisscom {
+    background: #fff;
+    color: #1f1e23;
+    box-shadow: inset 0 0 0 1px #d9dee7;
+    border-radius: 20px;
+  }
+  .wl--swisscom .wl__where,
+  .wl--swisscom .wl__title {
+    color: #001155;
+  }
+  .wl--swisscom .wl__where {
+    font-weight: 700;
+  }
+  .wl--swisscom .wl__title {
+    font-weight: 700;
+    letter-spacing: -0.022em;
+  }
+  .wl--swisscom .wl__text {
+    color: #555b66;
+  }
+  .wl--swisscom .wl__cta {
+    --btn-bg: #0445c8;
+    --btn-fg: #fff;
+  }
+  .wl--swisscom .wl__cta::before {
+    background: #001155;
+  }
+  .wl--swisscom:hover .wl__cta {
+    color: #fff;
+  }
+
+  /* ---------- Los Trios: Schwarz, Plektrum, Bodoni kursiv ---------- */
+  .wl--lostrios {
+    background: #000;
+    color: #fff;
+  }
+  .wl__plek {
+    width: 3.2rem;
+    height: auto;
+  }
+  .wl--lostrios .wl__where,
+  .wl--lostrios .wl__text {
+    color: #a6a6a6;
+  }
+  .wl--lostrios .wl__title {
+    font-family: var(--font-lostrios);
+    font-style: italic;
+    font-weight: 700;
+    letter-spacing: -0.012em;
+  }
+  .wl--lostrios .wl__cta {
+    --btn-bg: transparent;
+    --btn-fg: #fff;
+    box-shadow: inset 0 0 0 1.5px #fff;
+  }
+  .wl--lostrios .wl__cta::before {
+    background: #fff;
+  }
+  .wl--lostrios:hover .wl__cta {
+    color: #000;
+  }
+</style>

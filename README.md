@@ -73,7 +73,7 @@ Vollbild-Menü, Fusszeile, Fliesstext in Schibsted Grotesk). Farben und Titelsch
 | Grundton | alle Seiten ohne eigene Welt | Weiss, Tinte `#16181d`, Gold nur für das Logo und kleine Details | Schibsted Grotesk |
 | Swisscom | Seite `/arbeit/` und Tür auf der Startseite | Weiss, Navy `#001155`, Blau `#0445c8`; bewusst ohne Swisscom-Logo | Schibsted Grotesk 700 |
 | Wendico | Seite `/wendico/` und Tür auf der Startseite | Waldgrün `#14231d`, Lime `#d8ff71`, Grund `#f4f7f4` wie auf wendico.ch | Manrope, Text in DM Sans |
-| Los Trios | Seite `/musik/` und Tür auf der Startseite | nur Schwarz und Weiss; Fotos schwarz-weiss, farbig erst beim Überfahren; farbig ist sonst nur die Gitarre | Libre Bodoni kursiv (wie im Bandlogo) |
+| Los Trios | Seite `/musik/` und Tür auf der Startseite | schwarze Bühne und weisses Plektrum-Logo, warmes Bühnenlicht (Bernstein, Rot, Blau), Akzent Bernstein `#ffb547`, Fotos in Farbe; nur die Tür auf der Startseite zeigt die Band schwarz-weiss | Libre Bodoni kursiv (wie im Bandlogo) |
 | Sport | Tür auf der Startseite und Seite `/sport/` | Weiss, Tinte `#111`, Orange `#fa5a1e` vom Ski-Helm | Archivo, schmal und fett |
 
 - **Welt einer Seite setzen:** `<Base world="sport">`. Das schreibt `data-world` auf `<html>`; die Farben dazu stehen in
@@ -85,11 +85,12 @@ Vollbild-Menü, Fusszeile, Fliesstext in Schibsted Grotesk). Farben und Titelsch
 - **Orange und Kontrast:** Weisse Schrift auf Orange ist nur für sehr grosse Wörter gedacht. Text und Knöpfe auf Orange
   stehen in Tinte, orange Schrift in normaler Grösse nimmt `--orange-deep`.
 - **Welten in Seiten:** Auf der Wendico-Seite wechselt nur der Inhalt (`main`) auf Manrope und DM Sans, Leiste, Menü und Fusszeile bleiben im gemeinsamen Rahmen. Die Musik-Seite trägt zusätzlich `theme="stage"` (dunkles Farbschema); der Block `lostrios` steht in `global.css` deshalb nach dem Block `stage`.
+- **Türen in andere Welten:** `src/components/WorldLink.astro` ist eine kleine Tür, die schon Farben und Titelschrift der Zielseite trägt (`world="wendico" | "swisscom" | "lostrios"`). Genutzt auf «Über mich» (zu Wendico und Swisscom) und «Kontakt» (zu Wendico und Los Trios).
 - **Leiste über dunklen Abschnitten:** Abschnitte mit `data-nav-tone="dark"` beschriften die Leiste automatisch hell.
 
 Bewusst weggelassen, weil es schnell nach Vorlage aussieht: kleine Labels über jeder Überschrift, Nummern 01/02/03 ohne
 echte Reihenfolge, Pfeile hinter Links, mit Mittelpunkten verkettete Angaben, einzelne farbige Wörter in Überschriften
-und Einblenden bei jedem Abschnitt. Umgesetzt auf Startseite, Sport, Arbeit, Wendico und Musik; «Über mich» und «Kontakt» folgen.
+und Einblenden bei jedem Abschnitt. Umgesetzt auf allen Seiten.
 
 ## 3D-Szenen
 
@@ -144,6 +145,21 @@ unteres Ende erreicht ist. Bei «Bewegung reduzieren» und ohne JavaScript stehe
 Das T besteht aus drei Pfaden in `src/data/logo.ts` (linker Arm, rechter Arm, Stamm; Zeichenfläche 118 × 148).
 Header, Menü, 3D-Logo und Plektren übernehmen Änderungen automatisch.
 Nur `public/favicon.svg` enthält eine eigene Kopie der Pfade und muss von Hand nachgezogen werden.
+
+### Gitarre: spielen
+
+- **Ton:** Viele merken nicht, dass zuerst der Amp an muss. Deshalb schaltet ihn jede Aktion selbst ein (Klick auf die Saiten,
+  Akkord-Knopf, Taste) und spielt erst danach. Solange er aus ist, steht im ersten Bild der grosse Knopf «Ton einschalten»,
+  und über den Saiten sagt ein Hinweis am Zeiger «Noch stumm: einmal klicken». Der Browser gibt Ton erst nach einer Berührung frei.
+- **Saiten:** Darüberfahren zupft jede gekreuzte Saite in der Reihenfolge der Bewegung, auch bei schnellen Bewegungen.
+  Ein Klick auf die Saiten über dem Korpus schlägt den aktuellen Akkord an; mit gedrückter Taste weiterfahren zupft weiter.
+- **Griffbrett:** Klick spielt den Ton an dieser Stelle. Neben die Gitarre klicken und ziehen dreht sie.
+- **Handy und Tablet:**
+  - Die Gitarre steht schräg und ist dadurch deutlich grösser als senkrecht.
+  - Quer über die Gitarre wischen schlägt den Akkord an, egal wie genau der Finger die feinen Saiten trifft: ein Wisch = ein Anschlag, hin und her = ab und auf. Senkrecht wischen scrollt die Seite.
+  - Antippen der Saiten schlägt den Akkord an, Antippen des Griffbretts spielt einen Ton (ausgelöst beim Loslassen, damit ein Wisch kein Tippen ist).
+  - Bis 1024 px Breite zeigt das Pedalboard alle 8 Akkorde und Strum, Riff, Solo ohne Scrollen. Effekte, Mute, Dive, Looper, Band und Tempo klappen unter «Mehr» auf.
+  - Amp und Display fallen dort weg: Der Amp schaltet sich beim ersten Spielen selbst ein.
 
 ### Gitarre: Tasten
 

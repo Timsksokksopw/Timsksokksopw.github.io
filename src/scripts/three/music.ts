@@ -111,20 +111,19 @@ export function initMusic(el: HTMLElement, ui: HTMLElement) {
   const scene = stage.scene;
 
   /* ---------- Bühnenlicht ----------
-     Die Seite ist schwarz-weiss wie das Logo von Los Trios: Alle Lichter sind weiss (eines kühl, eines warm),
-     damit die Gitarre ihre eigene Farbe behält und die einzige Farbe auf der Bühne ist. */
-  scene.add(new THREE.AmbientLight(0xffffff, 0.22));
+     Warm wie an einem Konzert: Bernstein von links, Rot von rechts, ein blaues Gegenlicht passend zur Gitarre. */
+  scene.add(new THREE.AmbientLight(0xfff1e0, 0.24));
   const key = new THREE.SpotLight(0xffffff, 300, 40, 0.5, 0.6, 1.6);
   key.position.set(2, 9, 10);
-  const cool = new THREE.PointLight(0xe2eaff, 150, 40, 1.6);
+  const cool = new THREE.PointLight(0xffa340, 160, 40, 1.6);
   cool.position.set(-9, 3, 5);
-  const warm = new THREE.PointLight(0xfff0e0, 140, 40, 1.6);
+  const warm = new THREE.PointLight(0xff3b30, 150, 40, 1.6);
   warm.position.set(9, -2, 5);
-  const back = new THREE.DirectionalLight(0xffffff, 1.2);
+  const back = new THREE.DirectionalLight(0x5b82ff, 1.2);
   back.position.set(0, 4, -8);
   scene.add(key, key.target, cool, warm, back);
 
-  const beams = [beam(0xffffff), beam(0xffffff), beam(0xffffff)];
+  const beams = [beam(0xffa340), beam(0xff3b30), beam(0x5b82ff)];
   beams.forEach((b, i) => {
     b.position.set([-6.5, 6.5, 0][i], 8.5, -5 - i);
     scene.add(b);
@@ -137,19 +136,19 @@ export function initMusic(el: HTMLElement, ui: HTMLElement) {
   dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
   const dust = new THREE.Points(
     dustGeo,
-    new THREE.PointsMaterial({ color: 0xffffff, size: 0.045, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }),
+    new THREE.PointsMaterial({ color: 0xffe2b8, size: 0.045, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }),
   );
   scene.add(dust);
 
   /* ---------- Gitarre, Plektrum, Kabel ---------- */
-  const guitar = buildGuitar({ glow: 0xffffff });
+  const guitar = buildGuitar({ glow: 0xffb547 });
   const rig = new THREE.Group();
   rig.add(guitar.group);
   scene.add(rig);
 
   const pick = new THREE.Group();
-  // weisses Plektrum mit schwarzem T, wie das Plektrum im Bandlogo
-  const pickModel = makePick(0xf2f2f2, 0x111111);
+  // goldenes Plektrum mit dem T, wie das Logo oben links
+  const pickModel = makePick();
   pickModel.scale.setScalar(0.2);
   pickModel.rotation.set(0.95, 0, 0.35);
   pick.add(pickModel);
@@ -207,14 +206,16 @@ export function initMusic(el: HTMLElement, ui: HTMLElement) {
       return { x0: r.left - hostR.left - pad, y0: r.top - hostR.top - pad, x1: r.right - hostR.left + pad, y1: r.bottom - hostR.top + pad };
     };
     const text = rel(textEl, vertical ? 4 : 26);
-    const board = rel(ui.querySelector('.board__panel') ?? ui, 0)!;
+    // am Handy steht über dem Pedalboard noch der Hinweis zum Wischen: dann zählt die Oberkante des ganzen Boards
+    const board = rel(vertical ? ui : (ui.querySelector('.board__panel') ?? ui), 0)!;
     const edge = vertical ? 6 : 20;
     const safe: Rect = { x0: edge, y0: vertical ? 72 : 96, x1: W - edge, y1: board.y0 - (vertical ? 8 : 16) };
     if (text && vertical) safe.y0 = Math.max(safe.y0, text.y1);
     const obstacle = vertical ? null : text;
     const ppu = H / stage.viewAt(0).h; // Pixel pro Welt-Einheit auf der Ebene z = 0
     const tilt = vertical ? [-0.12, 0.1] : [-0.4, -0.14];
-    const angles = vertical ? [Math.PI / 2 - 0.05] : [0.2, 0.3, 0.4, 0.5, 0.62];
+    // Hochformat: schräg (Kopf oben rechts) nutzt die Diagonale und macht die Gitarre grösser als senkrecht
+    const angles = vertical ? [1.02, 1.12, 1.24, Math.PI / 2 - 0.05] : [0.2, 0.3, 0.4, 0.5, 0.62];
     stage.camera.updateMatrixWorld();
     guitar.group.position.set(0, 0, 0);
     let best = { s: 0, tx: 0, ty: 0, a: angles[0] };
@@ -231,8 +232,8 @@ export function initMusic(el: HTMLElement, ui: HTMLElement) {
         const ty0 = safe.y0 - b.y0;
         const ty1 = safe.y1 - b.y1;
         if (tx0 > tx1 || ty0 > ty1) continue;
-        // bevorzugt: etwas rechts der Mitte, vertikal mittig
-        const wantX = tx0 + (tx1 - tx0) * 0.6;
+        // bevorzugt: etwas rechts der Mitte (am Handy mittig), vertikal mittig
+        const wantX = tx0 + (tx1 - tx0) * (vertical ? 0.5 : 0.6);
         const wantY = (ty0 + ty1) / 2;
         let hit: { tx: number; ty: number; d: number } | null = null;
         for (let iy = 0; iy <= 8; iy++)
@@ -292,7 +293,7 @@ export function initMusic(el: HTMLElement, ui: HTMLElement) {
     for (let f = 1; f <= 4; f++) s += `<line x1="8" x2="56" y1="${Y(f)}" y2="${Y(f)}" stroke="currentColor" stroke-opacity=".3"/>`;
     for (let i = 0; i < 6; i++) s += `<line x1="${X(i)}" x2="${X(i)}" y1="15" y2="${Y(4)}" stroke="currentColor" stroke-opacity=".5"/>`;
     frets.forEach((f, i) => {
-      if (f < 0) s += `<path d="M${X(i) - 2.2} 5.2l4.4 4.4m0-4.4l-4.4 4.4" stroke="#9a9a9a" stroke-width="1.3" fill="none"/>`;
+      if (f < 0) s += `<path d="M${X(i) - 2.2} 5.2l4.4 4.4m0-4.4l-4.4 4.4" stroke="#ff6a52" stroke-width="1.3" fill="none"/>`;
       else if (f === 0) s += `<circle cx="${X(i)}" cy="7.4" r="2.3" fill="none" stroke="currentColor" stroke-opacity=".7" stroke-width="1.1"/>`;
       else s += `<circle cx="${X(i)}" cy="${Y(f) - 5.2}" r="3.7" fill="var(--accent)"/>`;
     });
@@ -340,7 +341,7 @@ export function initMusic(el: HTMLElement, ui: HTMLElement) {
     showNotes();
     if (play) strum(frets);
   };
-  chordBtns.forEach((b) => b.addEventListener('click', () => setChord(b.dataset.chord === chordName ? null : b.dataset.chord!)));
+  chordBtns.forEach((b) => b.addEventListener('click', () => run(() => setChord(b.dataset.chord === chordName ? null : b.dataset.chord!))));
 
   /* ---------- Amp ---------- */
   const ampBtn = q<HTMLButtonElement>('[data-amp]');
@@ -376,15 +377,35 @@ export function initMusic(el: HTMLElement, ui: HTMLElement) {
     }
     ampBtn?.setAttribute('aria-pressed', String(on));
     ui.classList.toggle('is-live', on);
+    host.classList.toggle('is-live', on);
     if (on && hello) strum(chordName ? frets : POWER.E5, 0.9);
   };
   ampBtn?.addEventListener('click', () => setAmp(!audio.on));
+  // grosser Knopf «Ton einschalten» neben der Gitarre: verschwindet, sobald der Amp läuft
+  host.querySelector('[data-power]')?.addEventListener('click', () => setAmp(true));
+
+  // Viele merken nicht, dass zuerst der Amp an muss. Deshalb schaltet ihn jede Aktion selbst ein
+  // (Taste, Akkord, Klick auf die Saiten) und spielt erst danach: Der Browser gibt Ton nur nach einer Berührung frei.
+  let waking: Promise<void> | null = null;
+  const wake = () => {
+    if (audio.on) return Promise.resolve();
+    // läuft das Einschalten schon (z. B. aus einem Wisch, den der Browser noch nicht als Berührung zählt),
+    // wird der Ton hier erneut angefordert: innerhalb von Loslassen oder Antippen gibt der Browser ihn frei
+    if (waking) audio.enable();
+    else waking = setAmp(true, false).finally(() => (waking = null));
+    return waking;
+  };
+  const run = (fn: () => void) => {
+    if (audio.on) fn();
+    else wake().then(fn);
+  };
 
   /* ---------- Effektpedale ---------- */
   qa<HTMLButtonElement>('[data-fx]').forEach((b) => {
     const name = b.dataset.fx as FxName;
     b.setAttribute('aria-pressed', String(audio.fx[name]));
     b.addEventListener('click', () => {
+      wake();
       audio.setFx(name, !audio.fx[name]);
       b.setAttribute('aria-pressed', String(audio.fx[name]));
     });
@@ -405,7 +426,7 @@ export function initMusic(el: HTMLElement, ui: HTMLElement) {
     lastStrum = now;
     strum(frets, 0.9, strumUp);
   };
-  q('[data-strum]')?.addEventListener('click', doStrum);
+  q('[data-strum]')?.addEventListener('click', () => run(doStrum));
 
   let seq: number[] = [];
   const stopSeq = () => {
@@ -446,8 +467,8 @@ export function initMusic(el: HTMLElement, ui: HTMLElement) {
       t += dur * d;
     }
   };
-  q('[data-solo]')?.addEventListener('click', solo);
-  q('[data-riff]')?.addEventListener('click', riff);
+  q('[data-solo]')?.addEventListener('click', () => run(solo));
+  q('[data-riff]')?.addEventListener('click', () => run(riff));
 
   /* ---------- Looper ---------- */
   const toggleLoop = async () => {
@@ -562,18 +583,18 @@ export function initMusic(el: HTMLElement, ui: HTMLElement) {
     const digit = /^Digit([1-8])$/.exec(e.code);
     if (digit) {
       const name = chordNames[Number(digit[1]) - 1];
-      return setChord(name === chordName ? null : name);
+      return run(() => setChord(name === chordName ? null : name));
     }
     const s = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH'].indexOf(e.code);
-    if (s >= 0) return pluck(s, 0.85);
+    if (s >= 0) return run(() => pluck(s, 0.85));
     if (e.code === 'Space') {
       // Knöpfe des Pedalboards löst man mit Enter aus, damit die Leertaste fürs Anschlagen frei bleibt
       if (target.closest('button, a') && !target.closest('[data-music-ui]')) return;
       e.preventDefault();
-      return doStrum();
+      return run(doStrum);
     }
-    if (e.code === 'KeyQ') solo();
-    else if (e.code === 'KeyW') riff();
+    if (e.code === 'KeyQ') run(solo);
+    else if (e.code === 'KeyW') run(riff);
     else if (e.code === 'KeyE') toggleLoop();
     else if (e.code === 'KeyR') toggleBand();
     else if (e.code === 'KeyT') toggleMute();
@@ -616,7 +637,7 @@ export function initMusic(el: HTMLElement, ui: HTMLElement) {
     host.style.cursor = kind === 'pick' ? 'none' : kind === 'turn' ? 'ns-resize' : kind;
   };
 
-  type Mode = 'none' | 'rotate' | 'whammy' | 'knob' | 'fret';
+  type Mode = 'none' | 'rotate' | 'whammy' | 'knob' | 'fret' | 'strum';
   let mode: Mode = 'none';
   let activeKnob: 'volume' | 'tone' = 'volume';
   let prev: THREE.Vector3 | null = null;
@@ -630,19 +651,31 @@ export function initMusic(el: HTMLElement, ui: HTMLElement) {
   const pickAt = new THREE.Vector3();
   let pickKick = 0;
 
+  // Zupfen: Jede Saite, die die Bewegung seit dem letzten Punkt kreuzt, klingt, in der Reihenfolge der Bewegung.
+  // Auch eine schnelle Bewegung, die in einem Schritt über alle Saiten springt, trifft so jede Saite.
   const sweep = (p: THREE.Vector3 | null, speedPx: number) => {
-    if (p && prev && p.x > -0.3 && p.x < SCALE + 0.2 && Math.abs(p.y) < 1.2 && p.distanceTo(prev) < 1.5) {
+    if (p && prev && p.distanceTo(prev) < 6) {
+      const hits: { i: number; t: number }[] = [];
       for (const s of guitar.strings) {
         const a = prev.y - s.yAt(prev.x);
         const b = p.y - s.yAt(p.x);
         if (a * b < 0) {
-          pluck(s.index, THREE.MathUtils.clamp(0.35 + speedPx / 40, 0.35, 1));
-          pickKick = b > 0 ? 1 : -1;
+          const t = a / (a - b);
+          const x = prev.x + (p.x - prev.x) * t;
+          if (x > -0.3 && x < SCALE + 0.2) hits.push({ i: s.index, t });
         }
+      }
+      if (hits.length) {
+        hits.sort((u, v) => u.t - v.t);
+        const velocity = THREE.MathUtils.clamp(0.35 + speedPx / 40, 0.35, 1);
+        hits.forEach((h, k) => (k ? window.setTimeout(() => pluck(h.i, velocity), k * 9) : pluck(h.i, velocity)));
+        pickKick = p.y > prev.y ? 1 : -1;
       }
     }
     prev = p;
   };
+  // Klick oder Tippen auf die Saiten über dem Korpus: Der aktuelle Akkord klingt
+  const overBody = (p: THREE.Vector3 | null) => !!p && !guitar.locate(p) && p.x > -0.35 && p.x < SCALE && Math.abs(p.y) < 0.6;
   const playFret = (p: THREE.Vector3 | null, velocity: number) => {
     const loc = p ? guitar.locate(p) : null;
     if (!loc) return false;
@@ -688,7 +721,11 @@ export function initMusic(el: HTMLElement, ui: HTMLElement) {
       if (p) pickAt.copy(p);
       return;
     }
-    if (e.pointerType === 'touch') return sweep(p, Math.hypot(e.movementX, e.movementY));
+    if (mode === 'strum') {
+      if (p) pickAt.copy(p);
+      return sweep(p, Math.hypot(e.movementX, e.movementY));
+    }
+    if (e.pointerType === 'touch') return swipe(e);
     const near = !!p && p.x > -2.2 && p.x < SCALE + 2.8 && Math.abs(p.y) < 1.9;
     const part = near ? partAt() : null;
     if (part) {
@@ -707,9 +744,34 @@ export function initMusic(el: HTMLElement, ui: HTMLElement) {
     overStrings = !!p && p.x > -0.35 && p.x < SCALE + 0.05 && Math.abs(p.y) < 0.95;
     if (overStrings && p) pickAt.copy(p);
     cursor(overStrings ? 'pick' : 'grab');
-    tip(loc ? `${noteName(loc.string, loc.fret, true)} · Bund ${loc.fret}` : null, e);
+    // solange der Amp aus ist, sagt der Hinweis am Zeiger, was zu tun ist
+    if (!audio.on && overStrings) tip('Noch stumm: einmal klicken', e);
+    else tip(loc ? `${noteName(loc.string, loc.fret, true)} · Bund ${loc.fret}` : null, e);
     sweep(p, Math.hypot(e.movementX, e.movementY));
   });
+
+  // Handy: Ein Wisch quer über die Gitarre schlägt den Akkord an, egal wie genau er die feinen Saiten trifft.
+  // Senkrecht wischen bleibt dem Scrollen der Seite (touch-action: pan-y). Hin und her wischen = ab und auf.
+  let touch: { x: number; y: number; ax: number; dir: number; moved: boolean; p: THREE.Vector3 | null } | null = null;
+  // ein Wisch = ein Anschlag; der nächste kommt beim Richtungswechsel (ab und auf) oder nach einem langen Weg
+  const SWIPE = 22;
+  const SAME_DIR = 140;
+  const swipe = (e: PointerEvent) => {
+    if (!touch) return;
+    const dx = e.clientX - touch.ax;
+    if (Math.abs(e.clientX - touch.x) > 8 || Math.abs(e.clientY - touch.y) > 8) touch.moved = true;
+    const dir = Math.sign(dx);
+    const need = dir === touch.dir ? SAME_DIR : SWIPE;
+    if (Math.abs(dx) >= need && Math.abs(dx) > Math.abs(e.clientY - touch.y) * 0.8) {
+      touch.ax = e.clientX;
+      touch.dir = dir;
+      const up = dx < 0;
+      run(() => {
+        strum(frets, 0.9, up);
+        pickKick = up ? -1 : 1;
+      });
+    }
+  };
 
   host.addEventListener('pointerdown', (e) => {
     if ((e.target as HTMLElement).closest('button, a, [data-music-ui]')) return;
@@ -723,22 +785,10 @@ export function initMusic(el: HTMLElement, ui: HTMLElement) {
       return tip(`Tonabnehmer: ${pickupNames[pickupPos]}`, e);
     }
     if (e.pointerType === 'touch') {
-      // Auf dem Handy: antippen. Ziehen bleibt dem Scrollen der Seite überlassen.
+      // Erst merken: Ob es ein Tippen oder ein Wisch wird, zeigt sich beim Bewegen oder Loslassen
       fretKey = '';
-      if (playFret(p, 0.85)) return;
       prev = p;
-      if (p && p.x > -0.3 && p.x < SCALE && Math.abs(p.y) < 0.7) {
-        let bestString = 0;
-        let bd = 9;
-        for (const s of guitar.strings) {
-          const d = Math.abs(p.y - s.yAt(p.x));
-          if (d < bd) {
-            bd = d;
-            bestString = s.index;
-          }
-        }
-        pluck(bestString, 0.8);
-      }
+      touch = { x: e.clientX, y: e.clientY, ax: e.clientX, dir: 0, moved: false, p };
       return;
     }
     if (e.button !== 0) return;
@@ -755,8 +805,16 @@ export function initMusic(el: HTMLElement, ui: HTMLElement) {
       knobTip(e);
     } else {
       fretKey = '';
-      if (playFret(p, 0.9)) mode = 'fret';
-      else {
+      if (p && guitar.locate(p)) {
+        mode = 'fret';
+        run(() => playFret(p, 0.9));
+      } else if (overBody(p)) {
+        // Klick auf die Saiten schlägt den Akkord an; mit gedrückter Taste weiterfahren zupft weiter
+        mode = 'strum';
+        prev = p;
+        run(doStrum);
+        tip(null);
+      } else {
         mode = 'rotate';
         overStrings = false;
         cursor('grabbing');
@@ -764,6 +822,20 @@ export function initMusic(el: HTMLElement, ui: HTMLElement) {
       }
     }
   });
+  // Handy, Loslassen: ein Tippen ohne Wisch spielt (Griffbrett = ein Ton, Saiten über dem Korpus = Akkord).
+  // Hier gibt der Browser auch den Ton frei, deshalb wird der Amp beim Loslassen eingeschaltet.
+  host.addEventListener('pointerup', (e) => {
+    if (e.pointerType !== 'touch') return;
+    const t = touch;
+    touch = null;
+    if ((e.target as HTMLElement).closest('a, button, [data-music-ui]')) return;
+    if (!audio.on) wake();
+    if (!t || t.moved) return;
+    const p = t.p;
+    if (p && guitar.locate(p)) run(() => playFret(p, 0.85));
+    else if (overBody(p)) run(doStrum);
+  });
+  host.addEventListener('pointercancel', (e) => e.pointerType === 'touch' && (touch = null));
   const release = () => {
     if (mode === 'whammy') holdWhammy(false);
     if (mode !== 'none') tip(null);
@@ -861,7 +933,7 @@ export function initMusic(el: HTMLElement, ui: HTMLElement) {
       const w = scope.width;
       const h = scope.height;
       scopeCtx.clearRect(0, 0, w, h);
-      scopeCtx.strokeStyle = audio.on ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.25)';
+      scopeCtx.strokeStyle = audio.on ? 'rgba(255, 181, 71, 0.95)' : 'rgba(255, 255, 255, 0.25)';
       scopeCtx.lineWidth = 2;
       scopeCtx.beginPath();
       const wave = audio.wave;
@@ -878,6 +950,6 @@ export function initMusic(el: HTMLElement, ui: HTMLElement) {
   setChord(null, false);
   showProgress();
   // Griff für Tests und zum Ausprobieren in der Konsole
-  (window as any).__music = { audio, loop, plucks: () => plucks, fit, rig, base, guitar, camera: stage.camera, state: () => ({ wh, volume: knob.volume, tone: knob.tone, pickup: pickupPos, chord: chordName }) };
+  (window as any).__music = { audio, loop, plucks: () => plucks, fit, rig, base, guitar, camera: stage.camera, state: () => ({ wh, volume: knob.volume, tone: knob.tone, pickup: pickupPos, chord: chordName, turn: userRy, mode }) };
   return { stage, audio };
 }
